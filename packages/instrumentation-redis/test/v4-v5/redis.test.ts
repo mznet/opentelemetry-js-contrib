@@ -30,6 +30,7 @@ import {
 } from '@opentelemetry/api';
 import {
   ATTR_DB_SYSTEM_NAME,
+  ATTR_DB_OPERATION_BATCH_SIZE,
   ATTR_DB_OPERATION_NAME,
   ATTR_DB_QUERY_TEXT,
   ATTR_SERVER_ADDRESS,
@@ -474,6 +475,10 @@ describe('redis v4-v5', () => {
       const [setSpan, multiSetSpan, multiGetSpan] = getTestSpans();
 
       assert.ok(setSpan);
+      assert.strictEqual(
+        setSpan.attributes[ATTR_DB_OPERATION_BATCH_SIZE],
+        undefined
+      );
 
       assert.ok(multiSetSpan);
       assert.strictEqual(multiSetSpan.name, 'redis-SET');
@@ -509,6 +514,10 @@ describe('redis v4-v5', () => {
         multiSetSpan?.attributes[ATTR_DB_OPERATION_NAME],
         'MULTI'
       );
+      assert.strictEqual(
+        multiSetSpan?.attributes[ATTR_DB_OPERATION_BATCH_SIZE],
+        2
+      );
 
       assert.ok(multiGetSpan);
       assert.strictEqual(multiGetSpan.name, 'redis-GET');
@@ -543,6 +552,10 @@ describe('redis v4-v5', () => {
       assert.strictEqual(
         multiGetSpan?.attributes[ATTR_DB_OPERATION_NAME],
         'MULTI'
+      );
+      assert.strictEqual(
+        multiGetSpan?.attributes[ATTR_DB_OPERATION_BATCH_SIZE],
+        2
       );
     });
 
@@ -586,6 +599,11 @@ describe('redis v4-v5', () => {
       assert.strictEqual(
         multiSetSpan?.attributes[ATTR_DB_OPERATION_NAME],
         'MULTI SET'
+      );
+      // Single sub-command: batch.size SHOULD never be 1 per semconv.
+      assert.strictEqual(
+        multiSetSpan?.attributes[ATTR_DB_OPERATION_BATCH_SIZE],
+        undefined
       );
     });
 
@@ -916,6 +934,10 @@ describe('redis v4-v5', () => {
         pipelineSetSpan.attributes[ATTR_DB_OPERATION_NAME],
         'PIPELINE'
       );
+      assert.strictEqual(
+        pipelineSetSpan.attributes[ATTR_DB_OPERATION_BATCH_SIZE],
+        2
+      );
 
       assert.ok(pipelineGetSpan);
       assert.strictEqual(pipelineGetSpan.name, 'redis-GET');
@@ -930,6 +952,10 @@ describe('redis v4-v5', () => {
       assert.strictEqual(
         pipelineGetSpan.attributes[ATTR_DB_OPERATION_NAME],
         'PIPELINE'
+      );
+      assert.strictEqual(
+        pipelineGetSpan.attributes[ATTR_DB_OPERATION_BATCH_SIZE],
+        2
       );
     });
 
@@ -954,6 +980,11 @@ describe('redis v4-v5', () => {
       assert.strictEqual(
         pipelineSetSpan.attributes[ATTR_DB_OPERATION_NAME],
         'PIPELINE SET'
+      );
+      // Single sub-command: batch.size SHOULD never be 1 per semconv.
+      assert.strictEqual(
+        pipelineSetSpan.attributes[ATTR_DB_OPERATION_BATCH_SIZE],
+        undefined
       );
     });
   });

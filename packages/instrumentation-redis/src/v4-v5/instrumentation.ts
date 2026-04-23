@@ -24,6 +24,7 @@ import { RedisInstrumentationConfig } from '../types';
 /** @knipignore */
 import { PACKAGE_NAME, PACKAGE_VERSION } from '../version';
 import {
+  ATTR_DB_OPERATION_BATCH_SIZE,
   ATTR_DB_OPERATION_NAME,
   ATTR_DB_QUERY_TEXT,
 } from '@opentelemetry/semantic-conventions';
@@ -503,6 +504,10 @@ export class RedisInstrumentationV4_V5 extends InstrumentationBase<RedisInstrume
 
       if (this._semconvStability & SemconvStability.STABLE) {
         span.setAttribute(ATTR_DB_OPERATION_NAME, operationName);
+        // Per semconv, `db.operation.batch.size` SHOULD never be 1.
+        if (openSpans.length >= 2) {
+          span.setAttribute(ATTR_DB_OPERATION_BATCH_SIZE, openSpans.length);
+        }
       }
 
       this._endSpanWithResponse(span, allCommands[i], commandArgs, res, err);
